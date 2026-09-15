@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why Cousin Marriage Raises Genetic Risk</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --bg2: #161410;
+    --bg3: #1d1a16;
+    --paper: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --red: #c0392b;
+    --red-soft: #e74c3c;
+    --green: #27ae60;
+    --green-soft: #2ecc71;
+    --muted: #8a8070;
+    --card-bg: #1a1714;
+    --border: rgba(201,168,76,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--paper);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-weight: 300;
+    line-height: 1.8;
+    font-size: 18px;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 24px;
+    background: radial-gradient(ellipse at 50% 60%, #2a1f0a 0%, #0f0e0c 65%);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--paper);
+    margin-bottom: 12px;
+    max-width: 900px;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+  .hero-subtitle {
+    font-size: clamp(18px, 2.5vw, 22px);
+    color: var(--gold);
+    max-width: 600px;
+    margin: 28px auto 0;
+    font-weight: 400;
+    font-style: italic;
+  }
+  .hero-rule { width: 80px; height: 1px; background: var(--gold); margin: 32px auto 0; }
+
+  /* LAYOUT */
+  .container { max-width: 760px; margin: 0 auto; padding: 0 28px; }
+  section { padding: 72px 0; border-bottom: 1px solid var(--border); }
+  section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px; display: block;
+  }
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700; color: var(--paper); line-height: 1.2; margin-bottom: 28px;
+  }
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700; color: var(--gold-light); margin: 40px 0 14px;
+  }
+  p { margin-bottom: 20px; color: rgba(245,240,232,0.85); }
+  strong { color: var(--paper); font-weight: 600; }
+  ul { margin: 16px 0 20px 24px; color: rgba(245,240,232,0.8); }
+  li { margin-bottom: 8px; }
+  a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+
+  .pull-quote {
+    border-left: 3px solid var(--gold);
+    padding: 20px 0 20px 32px; margin: 40px 0;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 3vw, 26px); font-style: italic;
+    color: var(--gold-light); line-height: 1.4;
+  }
+
+  .aside {
+    color: var(--gold-light); font-style: italic; font-size: 16px;
+    border-left: 2px solid rgba(201,168,76,0.3); padding-left: 20px;
+  }
+
+  .callout {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-top: 3px solid var(--gold); padding: 32px 36px; margin: 40px 0; border-radius: 2px;
+  }
+  .callout-title {
+    font-family: 'Playfair Display', serif; font-size: 13px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 16px;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+
+  /* GENE CARDS */
+  .dna-cards { display: flex; gap: 16px; flex-wrap: wrap; margin: 32px 0; justify-content: center; }
+  .gene-card {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    padding: 20px 24px; text-align: center; min-width: 140px; flex: 1; max-width: 200px;
+  }
+  .gene-balls { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; }
+  .ball { width: 28px; height: 28px; border-radius: 50%; display: inline-block; }
+  .ball.sm { width: 12px; height: 12px; vertical-align: middle; }
+  .ball.red { background: radial-gradient(circle at 35% 35%, #e74c3c, #8b1a1a); }
+  .ball.green { background: radial-gradient(circle at 35% 35%, #2ecc71, #1a6b3a); }
+  .gene-label { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .gene-status {
+    font-size: 12px; font-weight: 600; margin-top: 6px; padding: 4px 10px;
+    border-radius: 20px; display: inline-block;
+  }
+  .status-ok { background: rgba(39,174,96,0.15); color: #2ecc71; }
+  .status-carrier { background: rgba(201,168,76,0.15); color: var(--gold); }
+  .status-affected { background: rgba(192,57,43,0.2); color: #e74c3c; }
+
+  /* FAMILY TREE */
+  .family-tree {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    padding: 36px; margin: 40px 0; overflow-x: auto;
+  }
+  .family-tree-title {
+    text-align: center; font-family: 'Playfair Display', serif; font-size: 13px;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 32px;
+  }
+  .tree-level { display: flex; justify-content: center; gap: 40px; margin-bottom: 8px; flex-wrap: wrap; }
+  .tree-person { text-align: center; min-width: 110px; }
+  .tree-person .name { font-size: 13px; color: var(--paper); margin-bottom: 4px; font-weight: 600; }
+  .tree-person .gene-display {
+    font-size: 12px; padding: 4px 10px; border-radius: 20px; display: inline-flex;
+    align-items: center; gap: 6px; margin-bottom: 4px;
+  }
+  .gene-display.carrier { background: rgba(201,168,76,0.1); color: var(--gold); }
+  .gene-display.affected { background: rgba(192,57,43,0.15); color: #e74c3c; }
+  .tree-person .relation { font-size: 11px; color: var(--muted); }
+  .tree-arrow { text-align: center; color: var(--muted); font-size: 18px; margin: 4px 0; }
+  .tree-line { height: 24px; display: flex; justify-content: center; }
+  .tree-line-inner { width: 1px; height: 100%; background: var(--border); }
+
+  /* TABLE */
+  .prob-table { width: 100%; border-collapse: collapse; margin: 32px 0; font-size: 15px; }
+  .prob-table th {
+    text-align: left; padding: 12px 16px; font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--border); font-weight: 600;
+  }
+  .prob-table td {
+    padding: 14px 16px; border-bottom: 1px solid rgba(201,168,76,0.08);
+    color: rgba(245,240,232,0.8); vertical-align: top;
+  }
+  .prob-table .danger td:last-child { color: #e74c3c; font-weight: 600; }
+  .prob-num {
+    font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700;
+    color: var(--gold-light); display: block;
+  }
+  .table-wrap { overflow-x: auto; margin: 28px 0; }
+
+  /* MYTH VS REALITY */
+  .myth-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 32px 0;
+    border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+  }
+  @media (max-width: 600px) { .myth-grid { grid-template-columns: 1fr; } }
+  .myth-header, .reality-header {
+    padding: 14px 20px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    font-weight: 600; text-align: center; border-bottom: 1px solid var(--border);
+  }
+  .myth-header { background: rgba(192,57,43,0.15); color: #e74c3c; }
+  .reality-header { background: rgba(39,174,96,0.1); color: #2ecc71; border-left: 1px solid var(--border); }
+  .myth-item, .reality-item { padding: 16px 20px; font-size: 15px; border-bottom: 1px solid var(--border); line-height: 1.5; }
+  .myth-item { color: rgba(245,240,232,0.6); }
+  .reality-item { color: rgba(245,240,232,0.85); border-left: 1px solid var(--border); }
+
+  /* CALC BOX */
+  .calc-box {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 4px;
+    padding: 28px 32px; margin: 28px 0;
+  }
+  .calc-step {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid rgba(201,168,76,0.08); gap: 16px;
+  }
+  .calc-step:last-child { border-bottom: none; }
+  .calc-label { color: var(--muted); font-size: 15px; }
+  .calc-value { font-family: 'Playfair Display', serif; color: var(--gold-light); font-size: 17px; font-weight: 700; white-space: nowrap; }
+  .calc-result .calc-label { color: var(--paper); font-weight: 600; }
+  .calc-result .calc-value { color: #e74c3c; font-size: 20px; }
+
+  /* OUTCOME CARDS */
+  .outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 32px 0; }
+  .outcome-card { padding: 24px; border-radius: 4px; border: 1px solid; }
+  .outcome-card.good { border-color: rgba(39,174,96,0.3); background: rgba(39,174,96,0.05); }
+  .outcome-card.bad { border-color: rgba(192,57,43,0.3); background: rgba(192,57,43,0.05); }
+  .outcome-card.neutral { border-color: rgba(201,168,76,0.2); background: rgba(201,168,76,0.04); }
+  .outcome-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .outcome-card.good .outcome-title { color: #2ecc71; }
+  .outcome-card.bad .outcome-title { color: #e74c3c; }
+  .outcome-card.neutral .outcome-title { color: var(--gold); }
+  .outcome-desc { font-size: 14px; color: rgba(245,240,232,0.7); line-height: 1.5; }
+
+  /* RISK BARS */
+  .risk-bar-wrap { margin: 24px 0; }
+  .risk-bar-label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; color: rgba(245,240,232,0.7); }
+  .risk-bar-track { background: rgba(255,255,255,0.07); border-radius: 4px; height: 12px; overflow: hidden; }
+  .risk-bar-fill { height: 100%; border-radius: 4px; transition: width 1.5s cubic-bezier(.16,1,.3,1); width: 0; }
+  .risk-bar-fill.low { background: linear-gradient(90deg, #27ae60, #2ecc71); }
+  .risk-bar-fill.mid { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+  .risk-bar-fill.high { background: linear-gradient(90deg, #c0392b, #e74c3c); }
+
+  /* VIDEO */
+  .video-box {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    padding: 20px; margin: 32px 0;
+  }
+  .video-box video { width: 100%; display: block; border-radius: 4px; background: #07090d; }
+  .video-caption { font-size: 14px; color: var(--muted); margin: 14px 0 0; line-height: 1.5; }
+
+  /* FINAL BOX */
+  .final-box {
+    background: linear-gradient(135deg, #1d1a16, #2a1f0a);
+    border: 1px solid rgba(201,168,76,0.3); border-radius: 4px;
+    padding: 48px 52px; margin: 60px 0; text-align: center;
+  }
+  .final-box h2 { font-size: clamp(24px, 3.5vw, 36px); margin-bottom: 24px; }
+  .final-box p { max-width: 580px; margin: 0 auto 16px; font-size: 17px; }
+
+  /* REFERENCES */
+  .ref { background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 20px 24px; margin-bottom: 16px; }
+  .ref-label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+  .ref p { margin: 0; font-size: 15px; }
+  .ref .why { margin-top: 6px; font-size: 13px; color: var(--muted); }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 640px) {
+    section { padding: 56px 0; }
+    .final-box { padding: 32px 24px; }
+    .callout { padding: 24px 20px; }
+    .calc-box { padding: 20px; }
+    .video-box { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Why Cousin Marriage <em>Raises</em> Genetic Risk</h1>
+  <div class="hero-rule"></div>
+  <p class="hero-subtitle">Even when both cousins are healthy and nobody in the family has ever been ill. Explained with simple probability and honest numbers.</p>
+</div>
+
+
+<!-- OPENING -->
+<section>
+  <div class="container reveal">
+    <span class="section-label">The Opening</span>
+    <h2>A problem you cannot see</h2>
+
+    <p>A broken copy of a gene can sit inside a family for generations without doing anything. It causes no disease. Nobody knows it is there. Then two cousins marry, and their child receives that same broken copy from both parents at once.</p>
+
+    <div class="pull-quote">
+      The whole problem comes down to one thing: the same broken copy of a gene arriving twice, once from the mother and once from the father.
+    </div>
+
+    <p>This article explains how and why that happens, using nothing more than coin flips.</p>
+
+    <div class="callout" id="fig-summary">
+      <div class="callout-title">If you only read one box, read this one</div>
+      <p><strong>Everyone carries a few broken genes.</strong> They cause no disease because each broken copy is paired with a working one. Disease appears only when a child gets the <em>same</em> broken copy from <em>both</em> parents.</p>
+      <p>Two unrelated people are unlikely to carry the same specific broken gene. <strong>Cousins share grandparents, so they often do.</strong></p>
+      <p>The result: the risk of a serious birth defect or genetic condition is roughly <strong>double</strong> for first cousins (5-6% against 2-3% for unrelated couples), and for any one recessive disease running in the shared family line, about <strong>12.5 times higher</strong> in the example worked out below. Most children of first cousins are still born healthy. The risk is real, measurable, and checkable with a blood test.</p>
+      <p style="color:var(--gold);font-style:italic;">The rest of this article shows where every one of those numbers comes from.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- PART ONE -->
+<section>
+  <div class="container reveal">
+    <span class="section-label">Part One</span>
+    <h2>You have two copies of every gene</h2>
+
+    <p>Every gene in your body comes in <strong>two copies</strong>: one from your mother, one from your father.</p>
+
+    <p>If one copy is broken, the other one usually does the job on its own. The body reads the working copy and carries on. The person is healthy. They are called a <strong>carrier</strong>: they carry a broken copy and never know it.</p>
+
+    <div class="callout">
+      <div class="callout-title">The only way a recessive disease appears</div>
+      <p>A recessive condition shows up only when a child receives <strong>a broken copy from the mother and a broken copy from the father</strong>, for the same gene. One broken copy on its own stays silent.</p>
+    </div>
+
+    <h3>The three possible combinations</h3>
+    <p>In the diagrams below, each person is shown with two dots for their two copies of a gene. Green is a working copy. Red is a broken copy.</p>
+
+    <div class="dna-cards" id="fig-gene-cards">
+      <div class="gene-card">
+        <div class="gene-balls"><span class="ball green"></span><span class="ball green"></span></div>
+        <div class="gene-label">Two working copies</div>
+        <span class="gene-status status-ok">Healthy</span>
+      </div>
+      <div class="gene-card">
+        <div class="gene-balls"><span class="ball red"></span><span class="ball green"></span></div>
+        <div class="gene-label">One broken, one working</div>
+        <span class="gene-status status-carrier">Carrier (healthy)</span>
+      </div>
+      <div class="gene-card">
+        <div class="gene-balls"><span class="ball red"></span><span class="ball red"></span></div>
+        <div class="gene-label">Two broken copies</div>
+        <span class="gene-status status-affected">May be affected</span>
+      </div>
+    </div>
+
+    <p>The broken copy existing is not the problem. Broken copies are everywhere. The problem is when the <strong>same broken copy meets itself</strong> in one child.</p>
+  </div>
+</section>
+
+
+<!-- PART TWO -->
+<section>
+  <div class="container reveal">
+    <span class="section-label">Part Two</span>
+    <h2>Each parent passes on one copy, chosen by coin flip</h2>
+
+    <p>This is the rule that drives everything else:</p>
+
+    <div class="pull-quote">
+      You do not pass both copies to your child. You pass one, and which one is a 50/50 coin flip. The coin is flipped fresh for every child.
+    </div>
+
+    <p>So if a grandfather carries one broken copy and one working copy, there is:</p>
+    <ul>
+      <li><strong>50% chance</strong> he passes the <span style="color:#e74c3c;">broken</span> copy to a given child</li>
+      <li><strong>50% chance</strong> he passes the <span style="color:#2ecc71;">working</span> copy instead</li>
+    </ul>
+
+    <p>If that child is a carrier and later has children, the same coin flip happens again. This is how a broken copy travels quietly through three or four generations with no disease: it never meets another copy of itself.</p>
+
+    <div class="calc-box" id="fig-two-generations">
+      <div class="callout-title" style="margin-bottom:16px;">One broken copy, two generations</div>
+      <div class="calc-step">
+        <span class="calc-label">Grandfather passes the broken copy to his son or daughter</span>
+        <span class="calc-value">1 in 2</span>
+      </div>
+      <div class="calc-step">
+        <span class="calc-label">That child passes it on to their own child</span>
+        <span class="calc-value">1 in 2</span>
+      </div>
+      <div class="calc-step calc-result">
+        <span class="calc-label">Chance a given grandchild carries it</span>
+        <span class="calc-value">1 in 4 (25%)</span>
+      </div>
+    </div>
+
+    <p>Hold on to this 25%. Later there is a <em>different</em> 25%, and people mix the two up constantly.</p>
+  </div>
+</section>
+
+
+<!-- PART THREE -->
+<section>
+  <div class="container reveal">
+    <span class="section-label">Part Three</span>
+    <h2>One family, four generations</h2>
+
+    <p>Take a concrete family. <strong>Dada Sarwar</strong> carries one broken copy of a gene for a rare recessive condition. He does not know. He has two sons, <strong>Tariq</strong> and <strong>Hamid</strong>.</p>
+
+    <div class="family-tree" id="fig-family-tree">
+      <div class="family-tree-title">One broken copy travels down two branches</div>
+
+      <div class="tree-level">
+        <div class="tree-person">
+          <div class="name">Dada Sarwar</div>
+          <div class="gene-display carrier"><span class="ball sm red"></span><span class="ball sm green"></span> Carrier</div>
+          <div class="relation">Grandfather. One broken copy.</div>
+        </div>
+      </div>
+
+      <div class="tree-line"><div class="tree-line-inner"></div></div>
+      <div class="tree-arrow">&#8601; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &#8600;</div>
+
+      <div class="tree-level">
+        <div class="tree-person">
+          <div class="name">Tariq</div>
+          <div class="gene-display carrier"><span class="ball sm red"></span><span class="ball sm green"></span> Carrier</div>
+          <div class="relation">Got the broken copy</div>
+        </div>
+        <div class="tree-person">
+          <div class="name">Hamid</div>
+          <div class="gene-display carrier"><span class="ball sm red"></span><span class="ball sm green"></span> Carrier</div>
+          <div class="relation">Also got the broken copy</div>
+        </div>
+      </div>
+
+      <div class="tree-line"><div class="tree-line-inner"></div></div>
+      <div class="tree-arrow">&#8595; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &#8595;</div>
+
+      <div class="tree-level">
+        <div class="tree-person">
+          <div class="name">Fatima</div>
+          <div class="gene-display carrier"><span class="ball sm red"></span><span class="ball sm green"></span> Carrier</div>
+          <div class="relation">Tariq's daughter</div>
+        </div>
+        <div class="tree-person">
+          <div class="name">Bilal</div>
+          <div class="gene-display carrier"><span class="ball sm red"></span><span class="ball sm green"></span> Carrier</div>
+          <div class="relation">Hamid's son</div>
+        </div>
+      </div>
+
+      <div class="tree-line"><div class="tree-line-inner"></div></div>
+      <div class="tree-arrow">&#8600; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &#8601;</div>
+
+      <div class="tree-level">
+        <div class="tree-person" style="background:rgba(192,57,43,0.07);padding:12px;border-radius:6px;border:1px solid rgba(192,57,43,0.2);">
+          <div class="name">Their child</div>
+          <div class="gene-display affected"><span class="ball sm red"></span><span class="ball sm red"></span> At risk</div>
+          <div class="relation">May receive the broken copy from both sides</div>
+        </div>
+      </div>
+
+      <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:20px;margin-bottom:0;">Fatima and Bilal are first cousins. Both carry Dada Sarwar's broken copy. If both pass it on, their child gets two broken copies.</p>
+    </div>
+
+    <p>Each step down the tree was a coin flip that happened to land on the broken copy. Four generations, two branches, one family, and no disease anywhere until the bottom. The family history is spotless, which as you can now see proves nothing.</p>
+
+    <p class="aside">Funny that a tree which started with two people somehow produced eight billion of us.</p>
+
+    <p>The broken copy did not come from nowhere. It came from one grandparent, went down two separate branches, and met itself at the bottom. <strong>Shared ancestry is the whole reason.</strong></p>
+  </div>
+</section>
+
+
+<!-- PART FOUR -->
+<section>
+  <div class="container reveal">
+    <span class="section-label">Part Four</span>
+    <h2>Why unrelated parents have a lower (but not zero) risk</h2>
+
+    <p>Two unrelated people can both be carriers of something. That is common. What is rare is that they are carriers of the <em>same</em> broken gene. Their broken copies come from two completely separate family lines.</p>
+
+    <p>Cousins are different. If Fatima carries a broken copy from her father's side, Bilal was drawing from the same two grandparents. There is a real chance he has the exact same one.</p>
+
+    <div class="outcomes" id="fig-outcomes">
+      <div class="outcome-card good">
+        <div class="outcome-title">Unrelated parents</div>
+        <div class="outcome-desc">The mother may carry a broken copy of gene A. The father almost certainly has two working copies of gene A, or a broken copy of some other gene. The child gets at most one broken copy of gene A. Healthy carrier.</div>
+      </div>
+      <div class="outcome-card bad">
+        <div class="outcome-title">First cousins</div>
+        <div class="outcome-desc">Both may carry the same broken copy inherited from the same grandparent. Both may pass it on at once. The child can receive two broken copies. Higher chance of a recessive condition.</div>
+      </div>
+      <div class="outcome-card neutral">
+        <div class="outcome-title">Worth saying clearly</div>
+        <div class="outcome-desc">Cousin marriage does not automatically cause disease. If neither cousin carries a given broken gene, there is no extra risk for that gene. Most children of first cousins are born healthy.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- PART FIVE -->
+<section>
+  <div class="container reveal">
+    <span class="section-label">Part Five</span>
+    <h2>The honest numbers, side by side</h2>
+
+    <p>Here is what public health research shows, presented plainly. These figures cover serious birth defects and genetic conditions of all kinds combined.</p>
+
+    <div id="fig-risk-bars">
+      <div class="risk-bar-wrap">
+        <div class="risk-bar-label">
+          <span>Unrelated parents</span>
+          <span style="color: #2ecc71; font-weight:600;">about 2-3%</span>
+        </div>
+        <div class="risk-bar-track"><div class="risk-bar-fill low" data-width="3"></div></div>
+      </div>
+
+      <div class="risk-bar-wrap">
+        <div class="risk-bar-label">
+          <span>First cousins</span>
+          <span style="color: var(--gold); font-weight:600;">about 5-6%</span>
+        </div>
+        <div class="risk-bar-track"><div class="risk-bar-fill mid" data-width="6"></div></div>
+      </div>
+
+      <div class="risk-bar-wrap" style="margin-bottom:32px;">
+        <div class="risk-bar-label">
+          <span>Repeated cousin marriage over several generations</span>
+          <span style="color: #e74c3c; font-weight:600;">higher again</span>
+        </div>
+        <div class="risk-bar-track"><div class="risk-bar-fill high" data-width="10"></div></div>
+      </div>
+    </div>
+
+    <p>Two things are true at once. The risk is <strong>genuinely higher</strong> for first cousins, roughly double. And <strong>most children are still born healthy</strong>. Exaggerating the risk is wrong, and pretending it is zero is also wrong.</p>
+
+    <p class="aside">So if you like her, the genetics are not the dealbreaker. A 5% risk is a 95% chance of a healthy child. Whether the rest of the relationship clears that bar is a question I have wisely chosen not to discuss.</p>
+
+    <h3>The "25% risk": the most common confusion</h3>
+
+    <p>People hear "25% risk with cousin marriage" and panic. That number is real, but it describes something else.</p>
+
+    <div class="callout" id="fig-25-50-25">
+      <div class="callout-title">Where 25% actually applies</div>
+      <p>The 25% applies only <em>after</em> you already know both parents carry the same broken gene. In that situation, each pregnancy is:</p>
+      <ul style="margin: 12px 0 0 20px;">
+        <li><strong style="color:#e74c3c;">25%</strong>: child gets two broken copies (may be affected)</li>
+        <li><strong style="color:var(--gold);">50%</strong>: child gets one broken copy (healthy carrier)</li>
+        <li><strong style="color:#2ecc71;">25%</strong>: child gets no broken copies (clear)</li>
+      </ul>
+      <p style="margin-top:16px;">The real question is how likely it is that both parents carry the same broken gene in the first place. That is higher for cousins, and nowhere near certain.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- PART SIX -->
+<section>
+  <div class="container reveal">
+    <span class="section-label">Part Six</span>
+    <h2>The calculation: unrelated parents vs first cousins</h2>
+
+    <h3>First, something everyone should know</h3>
+
+    <p><strong>Every person carries a few broken recessive genes.</strong> Studies of healthy people find that each of us carries several variants that would cause a recessive disease if paired with a matching broken copy. They sit there silently because they are always paired with a working copy.</p>
+
+    <p>So nobody has a clean genome. The question is never <em>whether</em> you carry broken genes. It is <em>whether your partner carries the same ones</em>.</p>
+
+    <div class="callout">
+      <div class="callout-title">The gene pool</div>
+      <p>Picture the human gene pool as an ocean. Everyone's handful of broken genes is scooped from a random part of it. Two strangers scoop from different parts of the ocean, so the chance that their two scoops contain the same rare broken gene is very small.</p>
+      <p>Cousins are not scooping from the ocean. They are scooping from the same small pond, and the pond is their grandparents. If one cousin comes up with a broken gene, the other one was drawing from the exact same water it came from.</p>
+    </div>
+
+    <p>That is the entire issue. It is not that some families have bad genes and others have good ones. Every family has broken genes. It is about the size of the pool the two parents are drawing from.</p>
+
+    <h3>Scenario A: unrelated parents</h3>
+    <p>Take a rare recessive disease where 1 in 100 people carry the broken gene. For an affected child to be born, three things must all happen:</p>
+
+    <div class="calc-box" id="fig-scenario-a">
+      <div class="calc-step">
+        <span class="calc-label">Mother is a carrier (1 in 100 in the general population)</span>
+        <span class="calc-value">1/100</span>
+      </div>
+      <div class="calc-step">
+        <span class="calc-label">Father is also a carrier of the <em>same</em> gene (independent, 1 in 100)</span>
+        <span class="calc-value">1/100</span>
+      </div>
+      <div class="calc-step">
+        <span class="calc-label">Both pass their broken copy to this child (1/2 each)</span>
+        <span class="calc-value">1/4</span>
+      </div>
+      <div class="calc-step calc-result">
+        <span class="calc-label">All three together: 1/100 x 1/100 x 1/4</span>
+        <span class="calc-value">1 in 40,000</span>
+      </div>
+    </div>
+
+    <p>That is 0.0025%. This is why unrelated couples rarely have a child with a specific recessive condition, even when one parent is a carrier. The other parent is very unlikely to carry the same broken gene.</p>
+
+    <h3>Scenario B: first cousins, and where 1/8 comes from</h3>
+
+    <p>Suppose we know Fatima carries a broken copy of some rare gene. What is the chance her first cousin Bilal carries the same one? He is not a stranger with a 1 in 100 chance. Trace the path the broken copy has to travel:</p>
+
+    <div class="calc-box" id="fig-one-in-eight">
+      <div class="callout-title" style="margin-bottom:16px;">Building the 1/8</div>
+      <div class="calc-step">
+        <span class="calc-label"><strong>Step 1.</strong> Fatima's broken copy came from her father Tariq, not her mother. Tariq's side is the side she shares with Bilal.</span>
+        <span class="calc-value">1/2</span>
+      </div>
+      <div class="calc-step">
+        <span class="calc-label"><strong>Step 2.</strong> Tariq got it from one of his parents. That parent also passed it to Tariq's brother Hamid.</span>
+        <span class="calc-value">1/2</span>
+      </div>
+      <div class="calc-step">
+        <span class="calc-label"><strong>Step 3.</strong> Hamid passed it on to Bilal.</span>
+        <span class="calc-value">1/2</span>
+      </div>
+      <div class="calc-step calc-result">
+        <span class="calc-label">Bilal carries the same broken copy: 1/2 x 1/2 x 1/2</span>
+        <span class="calc-value">1/8</span>
+      </div>
+    </div>
+
+    <p>Three coin flips. That is all the famous 1/8 is. It is the same as the well-known fact that first cousins share about 1/8 of their DNA.</p>
+
+    <p>One caveat, so the logic is honest. If we already knew the broken copy came from Dada Sarwar specifically, step 1 is already settled and the chance for Bilal would be 1/4, not 1/8. The 1/8 is the right number when all we know is that Fatima is a carrier and we do not know which side it came from.</p>
+
+    <p>Now compare. A stranger has a <strong>1 in 100</strong> chance of carrying Fatima's broken gene. Bilal has a <strong>1 in 8</strong> chance. That is <strong>12.5 times more likely</strong>, purely because of shared grandparents.</p>
+
+    <div class="calc-box" id="fig-scenario-b">
+      <div class="callout-title" style="margin-bottom:16px;">Scenario B: full calculation for first cousins</div>
+      <div class="calc-step">
+        <span class="calc-label">Fatima is a carrier (same 1 in 100 base rate)</span>
+        <span class="calc-value">1/100</span>
+      </div>
+      <div class="calc-step">
+        <span class="calc-label">Bilal carries the same broken gene (three coin flips above)</span>
+        <span class="calc-value">1/8</span>
+      </div>
+      <div class="calc-step">
+        <span class="calc-label">Both pass their broken copy to this child</span>
+        <span class="calc-value">1/4</span>
+      </div>
+      <div class="calc-step calc-result">
+        <span class="calc-label">All three: 1/100 x 1/8 x 1/4</span>
+        <span class="calc-value">1 in 3,200</span>
+      </div>
+    </div>
+
+    <p>That is 0.031%. Still small in absolute terms, but <strong>12.5 times higher</strong> than the 1 in 40,000 for unrelated parents. The only thing that changed was swapping the stranger's 1/100 for the cousin's 1/8.</p>
+
+    <div class="table-wrap">
+    <table class="prob-table" id="fig-risk-table">
+      <thead>
+        <tr>
+          <th>Situation</th>
+          <th>Risk per pregnancy</th>
+          <th>Relative risk</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Unrelated parents, one specific rare disease (1 in 100 carrier rate)</td>
+          <td><span class="prob-num">1 in 40,000</span>0.0025%</td>
+          <td>Baseline</td>
+        </tr>
+        <tr class="danger">
+          <td>First cousins, same disease</td>
+          <td><span class="prob-num">1 in 3,200</span>0.031%</td>
+          <td>About 12.5x higher</td>
+        </tr>
+        <tr>
+          <td>Unrelated parents, all serious birth defects and genetic conditions combined</td>
+          <td><span class="prob-num">2-3 in 100</span></td>
+          <td>Baseline</td>
+        </tr>
+        <tr class="danger">
+          <td>First cousins, all conditions combined</td>
+          <td><span class="prob-num">5-6 in 100</span></td>
+          <td>About 2x higher</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Both halves of that table are true at once. For any single rare disease the absolute numbers are tiny, and 12.5 times a tiny number is still tiny. Added up across every recessive condition that exists, first cousins carry roughly double the background risk. That is the part that is real and worth taking seriously.</p>
+  </div>
+</section>
+
+
+<!-- PART SEVEN -->
+<section>
+  <div class="container reveal">
+    <span class="section-label">Part Seven</span>
+    <h2>Why repeating it over generations makes it worse</h2>
+
+    <p>One cousin marriage raises the risk a little. When cousin marriage happens again in the next generation, and again in the one after that, inside the same extended family, something more serious happens.</p>
+
+    <p>A family that started with one carrier already has a high carrier rate: half of the carrier's children, a quarter of the grandchildren. Marrying outside the family dilutes this every generation, because the outside spouse almost never carries the same broken gene. Marrying inside the family does not dilute it. The same broken copy keeps circulating, and it keeps getting new chances to meet itself.</p>
+
+    <div class="callout" id="fig-inbreeding-coefficient">
+      <div class="callout-title">The inbreeding coefficient, simply</div>
+      <p>Geneticists measure this with a number called the <strong>inbreeding coefficient</strong>, written F. For the child of first cousins, F = 1/16 (6.25%). This does not mean the child has a 6.25% chance of being ill. It means that for any given gene, there is a 1 in 16 chance the child's two copies both came from the <em>same</em> ancestor. Those are the cases where a broken copy can meet itself.</p>
+      <p>The child of unrelated parents has F = 0. The child of second cousins has F = 1/64.</p>
+      <p><strong>Now the part that compounds.</strong> Take two second cousins whose parents were both themselves first cousins. On paper they are only second cousins, so you would expect F = 1/64 for their child. It actually comes out at <strong>F = 1/16</strong>, the same as a first-cousin child, because both parents were already carrying doubled-up ancestry from the previous generation. The extra risk does not come from any single marriage. It comes from the pattern repeating.</p>
+    </div>
+
+    <h3>Watch it happen</h3>
+
+    <p>I built a small simulator for this. One carrier at the top, four children, four first cousins who marry in two pairs, two second cousins who marry, and one child at the bottom. Every birth is a real coin flip.</p>
+
+    <p>The video below is the <strong>Random draw</strong> button pressed three times, followed by 50,000 births run at once. Notice two things. In three runs by hand there is no affected child at all, which is exactly what a real family sees, and why "we have been doing this for generations and everyone is fine" feels convincing. And in 50,000 births the affected rate lands on 1.5%, right on the exact answer of 1 in 64, with 21.6% carriers, again right on the expected 14 in 64.</p>
+
+    <div class="video-box" id="fig-video">
+      <video controls autoplay loop muted playsinline preload="auto" poster="media/random_draw_poster.png">
+        <source src="media/random_draw.mp4" type="video/mp4">
+        Your browser does not support the video tag. <a href="media/random_draw.mp4">Download the video</a>.
+      </video>
+      <p class="video-caption">The simulator running the Random draw three times, then simulating 50,000 births, on repeat. Each run flips a fresh coin at every birth. Yellow outline = carrier, red = affected. The Gen 5 child is affected about 1 time in 64, so it takes about 45 hand runs for an even chance of seeing one.</p>
+    </div>
+
+    <p>You can run it yourself here: <a href="Consanganuity.html" target="_blank"><strong>One Broken Allele, the interactive simulator</strong></a>. Try the Random draw a few times, then press the 50,000 button and watch the tally settle on the exact numbers. There is also a "Crowded clan" mode with nine cousin marriages across five generations, which shows F climbing from 0 to 6.3% to 9.6% as the intermarriage accumulates.</p>
+
+    <p>And the reverse is true, which nobody says out loud: <strong>it largely resets.</strong> One marriage outside the family gives that child F = 0. This is arithmetic, not a curse, and it is not permanent.</p>
+  </div>
+</section>
+
+
+<!-- PART EIGHT -->
+<section>
+  <div class="container reveal">
+    <span class="section-label">Part Eight</span>
+    <h2>Myth vs reality</h2>
+
+    <div class="myth-grid" id="fig-myths">
+      <div class="myth-header">Common myth</div>
+      <div class="reality-header">What the science shows</div>
+
+      <div class="myth-item">Every child of a cousin marriage will have a genetic disease.</div>
+      <div class="reality-item">Around 94-95% of children of first cousins are born without the conditions this risk refers to.</div>
+
+      <div class="myth-item">Cousin marriage creates new bad genes.</div>
+      <div class="reality-item">It creates no new mutations. It only raises the chance that broken genes already in the family meet in the same child.</div>
+
+      <div class="myth-item">One cousin marriage ruins a family's genetics forever.</div>
+      <div class="reality-item">A child of unrelated parents has F = 0 no matter what happened in earlier generations. Marrying outside the family largely resets it.</div>
+
+      <div class="myth-item">"Our family has been fine for generations" means there is no risk.</div>
+      <div class="reality-item">A broken copy can pass silently for generations. A clean family history means it has not met itself yet, and nothing more.</div>
+
+      <div class="myth-item">The 25% figure means 1 in 4 cousin-marriage children will be affected.</div>
+      <div class="reality-item">25% applies only after both parents are confirmed carriers of the same broken gene. That confirmation is more likely for cousins, but far from guaranteed.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- PART NINE -->
+<section>
+  <div class="container reveal">
+    <span class="section-label">Part Nine</span>
+    <h2>"But our family has a history of disease", and why this argument backfires</h2>
+
+    <p>A very common argument against cousin marriage goes like this:</p>
+
+    <div class="pull-quote" style="border-left-color: #e74c3c; color: rgba(245,240,232,0.7); font-size: clamp(17px,2.5vw,22px);">
+      "Cousin marriage is dangerous because if there is a history of disease in your family, it will travel to your children."
+    </div>
+
+    <p>This sounds reasonable. It falls apart the moment you look at it, because it accidentally argues against something much bigger than cousin marriage.</p>
+
+    <h3>The problem, stated plainly</h3>
+
+    <p>Two completely unrelated people also have family disease histories. A man whose father had high blood pressure marries a woman whose mother had diabetes. Both conditions run in families. Their child inherits risk from both sides at once.</p>
+
+    <p>Does the argument then forbid all marriage? Of course not. It has proved too much. It set out to target cousin marriage and ended up describing every marriage that has ever taken place.</p>
+
+    <p>What went wrong is that the argument mixes up two different kinds of genetic risk. They work in completely different ways.</p>
+
+    <p>One qualifier before going on. If the disease in your family history is itself a recessive condition, say thalassaemia, cystic fibrosis or a metabolic disorder, then the family history is exactly the point, and cousin marriage does make it worse. The argument fails only when "family disease" means the common conditions, which is how it is almost always used.</p>
+
+    <h3>The two kinds of genetic risk</h3>
+
+    <p><strong>Recessive single-gene conditions.</strong> One gene. The condition appears only if both copies are broken. It is on or off. A carrier with one broken copy is fully healthy, and the family history can be spotless right up to the affected birth. Cousin marriage raises this risk, because shared ancestry raises the chance that both parents carry the same broken copy. A carrier test can settle it.</p>
+
+    <p><strong>Common conditions like high blood pressure and diabetes.</strong> Dozens to hundreds of genes, each adding a small amount, plus diet, weight, exercise and age. There is no single broken copy to match, and the risk mostly adds up: a risk variant from the mother's family and one from the father's family count the same whether they are the same variant or different ones. Only recessive effects care whether the two copies match. Two unrelated parents with heavy family histories can pass on just as much of this risk as two cousins, often more, because they bring risk from two separate families. Cousin marriage adds a little to this kind of risk, because a small part of it is recessive too, but the effect is far smaller than for single-gene conditions. And a large part of it is under the person's own control.</p>
+
+    <div class="table-wrap">
+      <table class="prob-table" id="fig-two-kinds">
+        <thead>
+          <tr>
+            <th></th>
+            <th style="color:#e8c97a;">Recessive single-gene<br><span style="font-weight:300;font-size:11px;">what cousin marriage actually affects</span></th>
+            <th style="color:#8a8070;">Common / family history<br><span style="font-weight:300;font-size:11px;">high blood pressure, diabetes, etc.</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Genes involved</td>
+            <td style="color:var(--paper);">One</td>
+            <td>Dozens to hundreds</td>
+          </tr>
+          <tr>
+            <td>How the condition appears</td>
+            <td style="color:var(--paper);">Both copies of the same gene broken. On or off.</td>
+            <td>Many small effects add up. A sliding scale.</td>
+          </tr>
+          <tr>
+            <td>Does cousin marriage raise it?</td>
+            <td style="color:#e74c3c; font-weight:600;">Yes, clearly. About 12.5x in the 1-in-100 example; more for rarer diseases, less for common ones.</td>
+            <td style="color:#2ecc71;">A little. Much smaller than the recessive effect.</td>
+          </tr>
+          <tr>
+            <td>Does family history in unrelated parents raise it?</td>
+            <td style="color:#2ecc71;">Barely. The broken gene must match exactly.</td>
+            <td style="color:#e74c3c; font-weight:600;">Yes. This is exactly how it works.</td>
+          </tr>
+          <tr>
+            <td>Role of lifestyle</td>
+            <td style="color:var(--paper);">Does not decide whether the condition is present.</td>
+            <td>Large. Diet, weight and exercise can change the outcome.</td>
+          </tr>
+          <tr>
+            <td>Can a test settle it?</td>
+            <td style="color:var(--paper);">Yes. Carrier screening is a blood test with a clear answer.</td>
+            <td>Only partly. Risk scores give probabilities, not answers.</td>
+          </tr>
+          <tr>
+            <td>Specific to cousin marriage?</td>
+            <td style="color:var(--paper);">Yes. Shared ancestry is required.</td>
+            <td style="color:#e74c3c; font-weight:600;">No. It applies to every marriage.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The lock and the scale</h3>
+
+    <p>The simplest way to feel the difference:</p>
+
+    <div class="outcomes" id="fig-lock-and-scale" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+      <div class="outcome-card bad">
+        <div class="outcome-title">Recessive disease is a lock</div>
+        <div class="outcome-desc">It needs two identical keys. If only one parent has the key, the lock never opens, no matter how many generations it travels. Cousin marriage raises the chance that both parents are holding the same key. That is the unique risk, and it is a real one.</div>
+      </div>
+      <div class="outcome-card neutral">
+        <div class="outcome-title">High blood pressure is a scale</div>
+        <div class="outcome-desc">Hundreds of small weights. Each parent adds some from their own family. Two unrelated parents with heavy family histories can load the scale just as hard as two cousins, often harder, because they bring weights from two separate families. And a person can spend a lifetime taking weights back off.</div>
+      </div>
+    </div>
+
+    <h3>So what is the correct argument?</h3>
+
+    <p>The concern about cousin marriage is legitimate and scientifically sound, but only when stated correctly:</p>
+
+    <div class="callout" id="fig-correct-argument" style="border-top-color: #2ecc71;">
+      <div class="callout-title" style="color:#2ecc71;">The correct argument</div>
+      <p>Cousin marriage raises the risk of <strong>rare recessive single-gene conditions</strong>, because shared ancestry increases the chance that both parents silently carry the same broken copy inherited from the same ancestor. This is a real, measurable risk that does not apply to unrelated couples in the same way. It has nothing to do with general family disease history, and general family disease history is not a substitute for it.</p>
+    </div>
+
+    <p>If someone tells you cousin marriage is bad because your family's diseases will travel to the child, they are not wrong that diseases travel. They are wrong that this is a reason specific to cousins. The same logic, applied consistently, condemns every marriage there has ever been.</p>
+
+    <p class="aside">I once overheard someone at my office say that cousin marriage is dangerous because family diseases can be passed down to the children. So can diseases from unrelated families, to the same child, from both sides. That argument doesn’t single out cousin marriage. It singles out having parents. But he gets a better raise than me.</p>
+  </div>
+</section>
+
+
+<!-- SUMMARY -->
+<div class="container">
+  <div class="final-box reveal" id="fig-final">
+    <h2>The whole thing, in plain words</h2>
+
+    <p><strong>Everyone carries a few broken genes.</strong> They stay silent for life because each broken copy is paired with a working one.</p>
+
+    <p><strong>You pass one copy of each gene to each child</strong>, chosen by coin flip. This is how a broken copy travels quietly down a family for generations without anyone knowing.</p>
+
+    <p><strong>Disease appears only when the same broken copy arrives from both parents.</strong> One broken plus one working is a healthy carrier. Two broken is a condition.</p>
+
+    <p><strong>Unrelated couples rarely carry the same broken gene.</strong> For a given rare disease, two strangers each have about a 1 in 100 chance of carrying it, so the risk per pregnancy is around 1 in 40,000.</p>
+
+    <p><strong>First cousins share grandparents.</strong> If one carries a broken gene, the other has a 1 in 8 chance of carrying the same one, 12.5 times a stranger's. That takes the same disease to 1 in 3,200, and across all conditions raises the overall risk from 2-3% to 5-6%.</p>
+
+    <p><strong>Repeated cousin marriage compounds this.</strong> The broken copies keep circulating instead of being diluted, and the inbreeding coefficient climbs. Marrying outside the family resets it.</p>
+
+    <p><strong>Family history of common diseases is a different mechanism.</strong> Many genes, plus lifestyle, and it applies equally to any two unrelated people. It is not an argument specific to cousin marriage.</p>
+
+    <p style="color: var(--gold); font-style: italic; font-family: 'Playfair Display', serif; font-size: 19px; line-height: 1.5; margin-top: 28px;">The problem is not cousins. The problem is the same broken copy arriving from both sides. And the useful part is that this is one of the few risks in life you can check in advance with a blood test, before it costs anyone anything.</p>
+  </div>
+</div>
+
+
+<!-- REFERENCES -->
+<section style="border-top: 1px solid var(--border);">
+  <div class="container reveal">
+    <span class="section-label">References</span>
+    <h2>Sources and further reading</h2>
+
+    <div class="ref">
+      <div class="ref-label">Consanguinity and genetic risk</div>
+      <p>Hamamy, H. (2012). Consanguineous marriages: Preconception consultation in primary health care settings. <em>Journal of Community Genetics, 3</em>(3), 185-192. <a href="https://doi.org/10.1007/s12687-011-0072-y" target="_blank">doi:10.1007/s12687-011-0072-y</a></p>
+      <p class="why">Source for the 5-6% overall risk in first-cousin couples against a 2-3% background.</p>
+    </div>
+
+    <div class="ref">
+      <div class="ref-label">Recessive inheritance</div>
+      <p>MedlinePlus Genetics. What are the different ways a genetic condition can be inherited? U.S. National Library of Medicine. <a href="https://medlineplus.gov/genetics/understanding/inheritance/inheritancepatterns/" target="_blank">medlineplus.gov/genetics</a></p>
+      <p class="why">Basis for how recessive conditions need two broken copies, and the 25 / 50 / 25 split.</p>
+    </div>
+
+    <div class="ref">
+      <div class="ref-label">Broken recessive genes in healthy people</div>
+      <p>Xue, Y., et al. (2012). Deleterious- and disease-allele prevalence in healthy individuals. <em>The American Journal of Human Genetics, 91</em>(6), 1022-1032. <a href="https://doi.org/10.1016/j.ajhg.2012.10.015" target="_blank">doi:10.1016/j.ajhg.2012.10.015</a></p>
+      <p class="why">Basis for the statement that every healthy person carries several disease-causing recessive variants.</p>
+    </div>
+
+    <div class="ref">
+      <div class="ref-label">Inbreeding coefficient</div>
+      <p>Wright, S. (1922). Coefficients of inbreeding and relationship. <em>The American Naturalist, 56</em>(645), 330-338. <a href="https://doi.org/10.1086/279872" target="_blank">doi:10.1086/279872</a></p>
+      <p class="why">Original derivation of F = 1/16 for first-cousin offspring, and the 1/8 relationship between first cousins.</p>
+    </div>
+
+    <div class="ref">
+      <div class="ref-label">Repeated consanguinity</div>
+      <p>Bittles, A. H., &amp; Black, M. L. (2010). Consanguinity, human evolution, and complex diseases. <em>Proceedings of the National Academy of Sciences, 107</em>(Suppl 1), 1779-1786. <a href="https://doi.org/10.1073/pnas.0906079106" target="_blank">doi:10.1073/pnas.0906079106</a></p>
+      <p class="why">Review of multi-generational consanguinity and its effect on homozygosity and on complex disease.</p>
+    </div>
+
+    <div class="ref">
+      <div class="ref-label">Polygenic risk</div>
+      <p>Visscher, P. M., et al. (2017). 10 years of GWAS discovery: Biology, function, and translation. <em>The American Journal of Human Genetics, 101</em>(1), 5-22. <a href="https://doi.org/10.1016/j.ajhg.2017.06.005" target="_blank">doi:10.1016/j.ajhg.2017.06.005</a></p>
+      <p class="why">Why common diseases like high blood pressure and diabetes involve many genes, and why they are a different mechanism from single-gene recessive conditions.</p>
+    </div>
+
+    <div class="ref">
+      <div class="ref-label">Inbreeding and complex traits</div>
+      <p>Joshi, P. K., et al. (2015). Directional dominance on stature and cognition in diverse human populations. <em>Nature, 523</em>(7561), 459-462. <a href="https://doi.org/10.1038/nature14618" target="_blank">doi:10.1038/nature14618</a></p>
+      <p class="why">Large study showing that inbreeding has a small but measurable effect on complex traits such as height and education, which is why the article says cousin marriage adds "a little" to polygenic risk rather than nothing.</p>
+    </div>
+
+    <div class="ref">
+      <div class="ref-label">Interactive simulator</div>
+      <p><a href="Consanganuity.html" target="_blank">One Broken Allele</a>: the pedigree simulator used for the video in Part Seven. Every birth is a real coin flip; the 50,000-birth and 2,000-clan buttons check the exact figures.</p>
+    </div>
+
+    <p style="margin-top:32px;font-size:14px;color:var(--muted);font-style:italic;">This article is written for general education and is not medical advice. For a personal risk assessment, see a clinical geneticist or genetic counsellor.</p>
+  </div>
+</section>
+
+<footer style="text-align:center; padding: 40px 24px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border);">
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  document.querySelectorAll('section').forEach(sec => {
+    const fills = sec.querySelectorAll('.risk-bar-fill');
+    if (!fills.length) return;
+    const secObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          fills.forEach(fill => {
+            setTimeout(() => { fill.style.width = fill.getAttribute('data-width') + '%'; }, 400);
+          });
+          secObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    secObs.observe(sec);
+  });
+</script>
+</body>
+</html>

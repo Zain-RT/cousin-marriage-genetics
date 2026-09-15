@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Broken Allele</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #07090d;
+    --panel:     #0f141b;
+    --panel-2:   #161d26;
+    --line:      #2a3440;
+    --line-soft: #1c242e;
+    --text:      #c9d4e0;
+    --muted:     #7d8b9c;
+    --green:     #2ea043;
+    --green-dim: #17351f;
+    --red:       #f0503a;
+    --red-dim:   #3a1512;
+    --amber:     #e3a008;
+    --amber-dim: #33270a;
+    --blue:      #3b82f6;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ── SHELL ── */
+  .shell {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 0;
+    min-height: 100vh;
+  }
+
+  .rail {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 22px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .canvas-wrap {
+    min-width: 0;
+    overflow: auto;
+    max-height: 100vh;
+    scroll-behavior: smooth;
+    background:
+      radial-gradient(ellipse 900px 600px at 50% 12%, #0d1620 0%, var(--bg) 70%);
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead h1 {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .masthead p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ── BLOCKS ── */
+  .block { display: flex; flex-direction: column; gap: 10px; }
+
+  .block-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--line-soft);
+    margin: 0;
+  }
+
+  /* ── CONTROLS ── */
+  .controls { display: flex; flex-direction: column; gap: 7px; }
+
+  button {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel-2);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background .16s, border-color .16s, transform .08s;
+  }
+  button:hover:not(:disabled) { background: #1d2733; border-color: #3d4a59; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  button:disabled { opacity: .42; cursor: not-allowed; }
+  button.is-active { border-color: currentColor; background: #1d2733; }
+
+  button .odds {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  button .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: currentColor; flex: none;
+    transform: translateY(-1px);
+  }
+  .b-affected { color: var(--red); }
+  .b-carrier  { color: var(--amber); }
+  .b-healthy  { color: var(--green); }
+  .b-random   { color: var(--blue); }
+  .b-clan     { color: #a371f7; }
+  button > span.txt { color: var(--text); }
+
+  /* ── STATUS ── */
+  .status {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+    background: var(--panel-2);
+    border: 1px solid var(--line-soft);
+    border-left: 2px solid var(--line);
+    border-radius: 0 6px 6px 0;
+    padding: 11px 13px;
+    min-height: 62px;
+  }
+  .status b { color: var(--text); font-weight: 600; }
+  .status.st-affected { border-left-color: var(--red); }
+  .status.st-carrier  { border-left-color: var(--amber); }
+  .status.st-healthy  { border-left-color: var(--green); }
+
+  /* ── FIGURES ── */
+  .figs { display: flex; flex-direction: column; gap: 1px; background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: 6px; overflow: hidden; }
+  .fig {
+    display: flex; align-items: baseline; gap: 10px;
+    background: var(--panel-2);
+    padding: 8px 12px;
+  }
+  .fig-name { font-size: 12.5px; color: var(--muted); }
+  .fig-val {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .fig-val small { font-weight: 400; color: var(--muted); font-size: 11px; margin-left: 5px; }
+  .fig-name .exp { font-family: var(--mono); font-size: 10.5px; color: #4d5b6b; margin-left: 3px; white-space: nowrap; }
+  .fig.accent .fig-val { color: var(--amber); }
+
+  .note {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--muted);
+    margin: 0;
+  }
+  .note b { color: var(--text); font-weight: 600; }
+
+  /* ── LEGEND ── */
+  .legend { display: flex; flex-direction: column; gap: 8px; }
+  .leg-row { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--muted); }
+  .leg-swatch { width: 20px; height: 20px; flex: none; border: 1.5px solid var(--line); background: var(--panel-2); }
+  .leg-swatch.sq { border-radius: 3px; }
+  .leg-swatch.ci { border-radius: 50%; }
+  .leg-swatch.carrier  { border-color: var(--amber); background: var(--amber-dim); }
+  .leg-swatch.affected { border-color: var(--red);   background: var(--red-dim); }
+  .leg-chip {
+    width: 20px; height: 20px; flex: none; border-radius: 3px;
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; color: #fff;
+  }
+  .leg-chip.g { background: var(--green); }
+  .leg-chip.r { background: var(--red); }
+
+  /* ── CANVAS ── */
+  .canvas-inner { padding: 24px 20px 60px; min-width: 700px; }
+  svg#pedigree { display: block; width: 100%; height: auto; }
+
+  .pnode, .pedge { opacity: 0; transition: opacity .45s ease; }
+  /* ghost first, so a stale class can never outrank a node that was actually born */
+  .pnode.ghost, .pedge.ghost { opacity: .13; }
+  .pnode.shown, .pedge.shown { opacity: 1; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .rail {
+      max-height: none;
+      overflow: visible;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      padding: 18px 16px 24px;
+    }
+    .canvas-wrap { max-height: none; overflow-x: auto; overflow-y: visible; }
+    .canvas-inner { padding: 18px 14px 48px; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  }
+  @media (max-width: 460px) {
+    .controls { grid-template-columns: 1fr; }
+    .canvas-inner { min-width: 640px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    .canvas-wrap, html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ══ RAIL ══ -->
+  <aside class="rail">
+
+    <div class="masthead">
+      <h1>One Broken Allele</h1>
+      <p>One carrier at the top, cousin marriage below. Follow the broken copy down and watch for the birth where it meets itself.</p>
+    </div>
+
+    <div class="block">
+      <p class="block-label">Run a scenario</p>
+      <div class="controls">
+        <button class="b-affected" data-mode="affected" onclick="runPath('affected')">
+          <span class="dot"></span><span class="txt">Affected</span><span class="odds">R/R &middot; 25%</span>
+        </button>
+        <button class="b-carrier" data-mode="carrier" onclick="runPath('carrier')">
+          <span class="dot"></span><span class="txt">Carrier</span><span class="odds">G/R &middot; 50%</span>
+        </button>
+        <button class="b-healthy" data-mode="healthy" onclick="runPath('healthy')">
+          <span class="dot"></span><span class="txt">Clear</span><span class="odds">G/G &middot; 25%</span>
+        </button>
+        <button class="b-random" data-mode="random" onclick="runPath('random')">
+          <span class="dot"></span><span class="txt">Random draw</span><span class="odds">true coin flips</span>
+        </button>
+        <button class="b-clan" data-mode="clan" onclick="runPath('clan')">
+          <span class="dot"></span><span class="txt">Crowded clan</span><span class="odds">5 gens &middot; 40</span>
+        </button>
+      </div>
+      <p class="note"><b>Crowded clan</b> drops the single-child funnel: five generations and up to 40 people, with <b>nine cousin marriages</b> &mdash; five in Gen&nbsp;3 and four in Gen&nbsp;4. Two of them pair non-neighbouring branches, so their lines route below the row.</p>
+      <p class="note">Every birth is a true coin flip, and married-in spouses carry the variant at a community rate of <b>1 in 12</b>, realistic for a common recessive in an endogamous population, so the allele has more than one source.</p>
+      <p class="note"><b>An affected person does not marry.</b> Their planned marriage is called off and the children it would have produced are never born &mdash; those branches stay faded. About <b>1 clan in 3</b> produces an affected child and <b>1 in 4</b> loses a marriage this way, which is why Generation&nbsp;5 averages 7 of its 8 possible births.</p>
+      <div class="status" id="status">Pick a scenario. The first three run the <b>same pedigree</b> and differ only on the last birth &mdash; that is the 25 / 50 / 25 split of two carrier parents. The fourth flips every coin honestly.</div>
+    </div>
+
+    <div class="block">
+      <p class="block-label">Random draw &mdash; Gen 5 tally</p>
+      <div class="figs">
+        <div class="fig"><span class="fig-name">Runs</span><span class="fig-val" id="t-runs">0</span></div>
+        <div class="fig"><span class="fig-name">Affected (R/R) <small class="exp">expect 1.6%</small></span><span class="fig-val" id="t-rr">0</span></div>
+        <div class="fig"><span class="fig-name">Carrier (G/R) <small class="exp">expect 21.9%</small></span><span class="fig-val" id="t-gr">0</span></div>
+        <div class="fig"><span class="fig-name">Clear (G/G) <small class="exp">expect 76.6%</small></span><span class="fig-val" id="t-gg">0</span></div>
+      </div>
+      <p class="note">An affected birth is <b>1 in 64</b>, not 1 in 4 &mdash; both Gen&nbsp;4 parents must carry it <em>and</em> both must pass it. A streak of 20 or 30 draws with none is the ordinary case: it takes about <b>45 draws</b> for an even chance of seeing one, and <b>293</b> to be 99% sure. Hand-clicking will not get you there; the button below will.</p>
+      <button onclick="monteCarlo()" id="mc-btn"><span class="txt">Simulate 50,000 births</span><span class="odds">instant</span></button>
+    </div>
+
+    <div class="block">
+      <p class="block-label">Crowded clan &mdash; by generation</p>
+      <div class="figs">
+        <div class="fig"><span class="fig-name">Gen 2 <small class="exp">unrelated</small></span><span class="fig-val" id="cg2">&mdash; <small>F 0</small></span></div>
+        <div class="fig"><span class="fig-name">Gen 3 <small class="exp">unrelated</small></span><span class="fig-val" id="cg3">&mdash; <small>F 0</small></span></div>
+        <div class="fig"><span class="fig-name">Gen 4 <small class="exp">first cousins</small></span><span class="fig-val" id="cg4">&mdash; <small>F 6.3%</small></span></div>
+        <div class="fig accent"><span class="fig-name">Gen 5 <small class="exp">cousins &times; cousins</small></span><span class="fig-val" id="cg5">&mdash; <small>F 9.6%</small></span></div>
+      </div>
+      <button onclick="clanBulk()" id="cb-btn"><span class="txt">Simulate 2,000 clans</span><span class="odds">instant</span></button>
+      <p class="note"><b>F is the number that climbs.</b> Generations 2 and 3 have unrelated parents, so F is zero. Gen&nbsp;4 are children of first cousins at F&nbsp;=&nbsp;1/16. Gen&nbsp;5 reaches <b>9.6%</b>, above a plain first-cousin child, because its parents were themselves born to cousins. That is repeated intermarriage compounding, and nothing about it is forced &mdash; it falls out of the coin flips.</p>
+      <p class="note">The raw affected count does not climb as cleanly, and it is worth knowing why: every generation some spouses still marry in from outside, so the carrier rate keeps getting diluted (50% &rarr; 28% &rarr; 24% &rarr; 21%). Rising F pushes affected births up while falling allele frequency pulls them down. Close the clan off completely and only the first force is left.</p>
+    </div>
+
+    <div class="block">
+      <p class="block-label">Figures &mdash; 5-generation pedigree</p>
+      <div class="figs">
+        <div class="fig"><span class="fig-name">Gen&nbsp;2 child is a carrier</span><span class="fig-val">1/2<small>50%</small></span></div>
+        <div class="fig"><span class="fig-name">Gen&nbsp;3 cousin is a carrier</span><span class="fig-val">1/4<small>25%</small></span></div>
+        <div class="fig"><span class="fig-name">Gen&nbsp;4 child carries an R</span><span class="fig-val">15/64<small>23.4%</small></span></div>
+        <div class="fig"><span class="fig-name">Gen&nbsp;5 child affected</span><span class="fig-val" id="f-rr">1/64<small>1.56%</small></span></div>
+        <div class="fig accent"><span class="fig-name">Gen&nbsp;5 inbreeding coefficient F</span><span class="fig-val" id="f-ibd">1/16<small>6.25%</small></span></div>
+      </div>
+      <p class="note">Assumes one founder carrier (G/R) and every married-in spouse clear (G/G), so the R allele has exactly one source.</p>
+      <p class="note"><b>The result worth noticing:</b> Gen&nbsp;5's parents are second cousins, which alone would give F&nbsp;=&nbsp;1/64. It comes out at <b>1/16</b> &mdash; the same as a first-cousin child &mdash; because both of them were themselves born to first cousins. Repeating the pattern is what compounds, not any single marriage.</p>
+    </div>
+
+    <div class="block">
+      <p class="block-label">Reading the chart</p>
+      <div class="legend">
+        <div class="leg-row"><span class="leg-swatch sq"></span> Male</div>
+        <div class="leg-row"><span class="leg-swatch ci"></span> Female</div>
+        <div class="leg-row"><span class="leg-swatch sq carrier"></span> Carrier &mdash; one R, healthy</div>
+        <div class="leg-row"><span class="leg-swatch ci affected"></span> Affected &mdash; two R</div>
+        <div class="leg-row"><span class="leg-chip g">G</span> Working copy of the gene</div>
+        <div class="leg-row"><span class="leg-chip r">R</span> Broken copy</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ══ CANVAS ══ -->
+  <div class="canvas-wrap" id="canvas-wrap">
+    <div class="canvas-inner">
+      <svg id="pedigree" viewBox="0 0 1080 1180" role="img"
+           aria-label="Five-generation pedigree. One carrier grandfather at the top, four children, four first cousins who marry in two pairs, their two children who marry as second cousins, and a final great-great-grandchild.">
+      </svg>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const svg   = document.getElementById('pedigree');
+  const wrap  = document.getElementById('canvas-wrap');
+  const inner = document.querySelector('.canvas-inner');
+  const statusEl = document.getElementById('status');
+
+  const R = 26; // node radius / half-width, world units
+
+  // ════════════════════════════════════════════════════════════════════
+  //  SPEC 1 — the funnel: one line traced down to a single Gen-5 child
+  // ════════════════════════════════════════════════════════════════════
+  const SIMPLE_Y = [90, 330, 580, 820, 1050];
+  const SIMPLE = {
+    vb: [1080, 1180],
+    genY: SIMPLE_Y,
+    genLabels: ['GEN 1', 'GEN 2', 'GEN 3', 'GEN 4', 'GEN 5'],
+    people: {
+      GP_A:    { x: 460, y: SIMPLE_Y[0], sex: 'm', label: 'Founder',    gen: 1 },
+      GP_B:    { x: 600, y: SIMPLE_Y[0], sex: 'f', label: 'Founder',    gen: 1 },
+      Sib1_Sp: { x:  80, y: SIMPLE_Y[1], sex: 'f', label: 'married in', gen: 2 },
+      Sib1:    { x: 170, y: SIMPLE_Y[1], sex: 'm', label: 'Child 1',    gen: 2 },
+      Sib2:    { x: 350, y: SIMPLE_Y[1], sex: 'f', label: 'Child 2',    gen: 2 },
+      Sib2_Sp: { x: 440, y: SIMPLE_Y[1], sex: 'm', label: 'married in', gen: 2 },
+      Sib3:    { x: 620, y: SIMPLE_Y[1], sex: 'm', label: 'Child 3',    gen: 2 },
+      Sib3_Sp: { x: 710, y: SIMPLE_Y[1], sex: 'f', label: 'married in', gen: 2 },
+      Sib4:    { x: 890, y: SIMPLE_Y[1], sex: 'f', label: 'Child 4',    gen: 2 },
+      Sib4_Sp: { x: 980, y: SIMPLE_Y[1], sex: 'm', label: 'married in', gen: 2 },
+      C1: { x: 200, y: SIMPLE_Y[2], sex: 'f', label: 'Cousin A', gen: 3 },
+      C2: { x: 380, y: SIMPLE_Y[2], sex: 'm', label: 'Cousin B', gen: 3 },
+      C3: { x: 680, y: SIMPLE_Y[2], sex: 'f', label: 'Cousin C', gen: 3 },
+      C4: { x: 860, y: SIMPLE_Y[2], sex: 'm', label: 'Cousin D', gen: 3 },
+      SC1: { x: 380, y: SIMPLE_Y[3], sex: 'm', label: 'Second cousin', gen: 4 },
+      SC2: { x: 680, y: SIMPLE_Y[3], sex: 'f', label: 'Second cousin', gen: 4 },
+      RESULT: { x: 530, y: SIMPLE_Y[4], sex: 'f', label: 'Gen 5 child', gen: 5 }
+    },
+    unions: [
+      { a: 'GP_A', b: 'GP_B', kids: ['Sib1', 'Sib2', 'Sib3', 'Sib4'], elbow: 230 },
+      { a: 'Sib1', b: 'Sib1_Sp', kids: ['C1'], elbow: 470 },
+      { a: 'Sib2', b: 'Sib2_Sp', kids: ['C2'], elbow: 470 },
+      { a: 'Sib3', b: 'Sib3_Sp', kids: ['C3'], elbow: 470 },
+      { a: 'Sib4', b: 'Sib4_Sp', kids: ['C4'], elbow: 470 },
+      { a: 'C1',  b: 'C2',  kids: ['SC1'], elbow: 710, kin: 'first cousins' },
+      { a: 'C3',  b: 'C4',  kids: ['SC2'], elbow: 710, kin: 'first cousins' },
+      { a: 'SC1', b: 'SC2', kids: ['RESULT'], elbow: 940, kin: 'second cousins' }
+    ],
+    founders: { GP_A: ['G', 'R'], GP_B: ['G', 'G'] },
+    marriedIn: ['Sib1_Sp', 'Sib2_Sp', 'Sib3_Sp', 'Sib4_Sp'],
+    spouseRate: 0,
+    captions: {
+      1: '<b>Generation 1.</b> One founder carries a single broken copy. Nobody can tell, including him.',
+      2: '<b>Generation 2.</b> Four children, each an independent 50/50. Every spouse marrying in is clear.',
+      3: '<b>Generation 3.</b> Four first cousins. Two pairs of them marry.',
+      4: '<b>Generation 4.</b> One child from each cousin marriage. These two are second cousins, and they marry too.',
+      5: '<b>Generation 5.</b> The broken copy has two chances to arrive at once.'
+    }
+  };
+
+  // scripted genotypes — one shared pedigree, diverging only on the last birth
+  const SCRIPT = {
+    Sib1: ['G', 'R'], Sib2: ['G', 'G'], Sib3: ['G', 'R'], Sib4: ['G', 'G'],
+    C1:   ['G', 'R'], C2:   ['G', 'G'], C3:   ['G', 'R'], C4:   ['G', 'G'],
+    SC1:  ['G', 'R'], SC2:  ['G', 'R']
+  };
+  const FINAL = { affected: ['R', 'R'], carrier: ['G', 'R'], healthy: ['G', 'G'] };
+
+  // ════════════════════════════════════════════════════════════════════
+  //  SPEC 2 — the clan: five generations, nine cousin marriages, and a
+  //  rule that an affected person does not marry, which prunes the tree.
+  // ════════════════════════════════════════════════════════════════════
+  const CLAN_Y = [90, 340, 620, 940, 1240];
+  const CLAN_SPOUSE_RATE = 1 / 12; // married-in carrier rate for a common recessive
+
+  const clanPeople = {
+    G1M: { x: 738, y: CLAN_Y[0], sex: 'm', label: 'Founder',    gen: 1 },
+    G1F: { x: 842, y: CLAN_Y[0], sex: 'f', label: 'married in', gen: 1 },
+
+    A_sp: { x:  198, y: CLAN_Y[1], sex: 'f', label: 'married in', gen: 2 },
+    A:    { x:  302, y: CLAN_Y[1], sex: 'm', label: 'Son 1',      gen: 2 },
+    B:    { x:  558, y: CLAN_Y[1], sex: 'f', label: 'Daughter 1', gen: 2 },
+    B_sp: { x:  662, y: CLAN_Y[1], sex: 'm', label: 'married in', gen: 2 },
+    C_sp: { x:  918, y: CLAN_Y[1], sex: 'f', label: 'married in', gen: 2 },
+    C:    { x: 1022, y: CLAN_Y[1], sex: 'm', label: 'Son 2',      gen: 2 },
+    D:    { x: 1278, y: CLAN_Y[1], sex: 'f', label: 'Daughter 2', gen: 2 },
+    D_sp: { x: 1382, y: CLAN_Y[1], sex: 'm', label: 'married in', gen: 2 }
+  };
+  // Gen 3 — four sibling groups of three
+  [['A', 150, ['f', 'm', 'f']], ['B', 510, ['m', 'f', 'm']],
+   ['C', 870, ['f', 'm', 'f']], ['D', 1230, ['m', 'f', 'm']]].forEach(([br, x0, sexes]) => {
+    for (let i = 0; i < 3; i++) {
+      clanPeople[br + (i + 1)] = { x: x0 + i * 100, y: CLAN_Y[2], sex: sexes[i], label: br + (i + 1), gen: 3 };
+    }
+  });
+  // Gen 4 — ten children across five cousin marriages
+  for (let i = 0; i < 10; i++) {
+    clanPeople['K' + (i + 1)] = {
+      x: 200 + i * 150, y: CLAN_Y[3], sex: i % 2 ? 'm' : 'f',
+      label: 'K' + (i + 1), gen: 4
+    };
+  }
+  // Gen 5 — eight children across four cousin marriages
+  [280, 430, 620, 770, 960, 1110, 1300, 1450].forEach((x, i) => {
+    clanPeople['L' + (i + 1)] = {
+      x, y: CLAN_Y[4], sex: i % 2 ? 'm' : 'f',
+      label: String(i + 1), gen: 5
+    };
+  });
+
+  const CLAN = {
+    vb: [1660, 1340],
+    genY: CLAN_Y,
+    genLabels: ['GEN 1', 'GEN 2', 'GEN 3', 'GEN 4', 'GEN 5'],
+    people: clanPeople,
+    pruneAffected: true,
+    unions: [
+      { a: 'G1M', b: 'G1F', kids: ['A', 'B', 'C', 'D'], elbow: 220 },
+      { a: 'A', b: 'A_sp', kids: ['A1', 'A2', 'A3'], elbow: 480 },
+      { a: 'B', b: 'B_sp', kids: ['B1', 'B2', 'B3'], elbow: 480 },
+      { a: 'C', b: 'C_sp', kids: ['C1', 'C2', 'C3'], elbow: 480 },
+      { a: 'D', b: 'D_sp', kids: ['D1', 'D2', 'D3'], elbow: 480 },
+
+      // Gen 3 — five cousin marriages. Two of them pair non-neighbouring
+      // branches, so their bars route below the row rather than cut through it.
+      { a: 'A3', b: 'B1', kids: ['K1', 'K2'],  elbow: 800, kin: 'first cousins' },
+      { a: 'A2', b: 'C2', kids: ['K3', 'K4'],  elbow: 800, kin: 'first cousins, branch A to C', routeY: 745 },
+      { a: 'B3', b: 'C1', kids: ['K5', 'K6'],  elbow: 820, kin: 'first cousins' },
+      { a: 'A1', b: 'D2', kids: ['K7', 'K8'],  elbow: 850, kin: 'first cousins, opposite ends of the clan', routeY: 700 },
+      { a: 'C3', b: 'D1', kids: ['K9', 'K10'], elbow: 880, kin: 'first cousins' },
+
+      // Gen 4 — four more cousin marriages
+      { a: 'K2', b: 'K3', kids: ['L1', 'L2'], elbow: 1080, kin: 'first cousins' },
+      { a: 'K4', b: 'K5', kids: ['L3', 'L4'], elbow: 1080, kin: 'first cousins' },
+      { a: 'K6', b: 'K7', kids: ['L5', 'L6'], elbow: 1080, kin: 'second cousins' },
+      { a: 'K8', b: 'K9', kids: ['L7', 'L8'], elbow: 1080, kin: 'first cousins' }
+    ],
+    founders: { G1M: ['G', 'R'] },
+    marriedIn: ['G1F', 'A_sp', 'B_sp', 'C_sp', 'D_sp'],
+    spouseRate: CLAN_SPOUSE_RATE,
+    captions: {
+      1: '<b>Generation 1.</b> One founder carries the broken copy. Anyone marrying into the clan carries it at the community rate of 1 in 12.',
+      2: '<b>Generation 2.</b> Four children, four spouses from outside the clan.',
+      3: '<b>Generation 3.</b> Twelve first cousins, and five of them pair off &mdash; including branch A to C, and the two branches at opposite ends.',
+      4: '<b>Generation 4.</b> Ten children from those five marriages, and four more cousin marriages among them.',
+      5: '<b>Generation 5.</b> Eight great-great-grandchildren, every one of them descended from the founder along more than one path.'
+    }
+  };
+
+  const SPECS = { simple: SIMPLE, clan: CLAN };
+
+  // ════════════════════════════════════════════════════════════════════
+  //  ACTIVE SPEC
+  // ════════════════════════════════════════════════════════════════════
+  let SPEC, PEOPLE, UNIONS, PARENTS, MARRIED_IN;
+  let edgeLayer, nodeLayer, nodeEls, edgeEls;
+
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function useSpec(name) {
+    if (SPEC === SPECS[name]) return;
+    SPEC = SPECS[name];
+    PEOPLE = SPEC.people;
+    UNIONS = SPEC.unions;
+    MARRIED_IN = new Set(SPEC.marriedIn);
+    PARENTS = {};
+    UNIONS.forEach(u => u.kids.forEach(k => { PARENTS[k] = [u.a, u.b]; }));
+
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.setAttribute('viewBox', '0 0 ' + SPEC.vb[0] + ' ' + SPEC.vb[1]);
+    inner.style.minWidth = Math.round(SPEC.vb[0] * 0.72) + 'px';
+
+    edgeLayer = el('g', { 'stroke-linecap': 'square', 'stroke-linejoin': 'miter' }, svg);
+    nodeLayer = el('g', {}, svg);
+    nodeEls = {}; edgeEls = {};
+
+    buildGenLabels();
+    buildEdges();
+    buildNodes();
+  }
+
+  function buildGenLabels() {
+    SPEC.genLabels.forEach((t, i) => {
+      const g = el('text', {
+        x: 8, y: SPEC.genY[i] + 4, fill: '#4d5b6b',
+        'font-family': 'IBM Plex Mono, monospace', 'font-size': 11, 'letter-spacing': 1.2
+      }, svg);
+      g.textContent = t;
+    });
+  }
+
+  function unionAnchor(u) {
+    const A = PEOPLE[u.a], B = PEOPLE[u.b];
+    return { mid: (A.x + B.x) / 2, y: u.routeY || A.y };
+  }
+
+  function buildEdges() {
+    UNIONS.forEach((u, ui) => {
+      const A = PEOPLE[u.a], B = PEOPLE[u.b];
+      const lx = Math.min(A.x, B.x), rx = Math.max(A.x, B.x);
+      const anc = unionAnchor(u);
+      const g = el('g', { class: 'pedge' }, edgeLayer);
+      edgeEls['m' + ui] = g;
+
+      // A marriage between relatives is drawn amber and dashed. A pairing between
+      // non-neighbouring branches is routed below the row so it crosses no nodes.
+      const stroke = u.kin ? '#e3a008' : '#3d4a59';
+      const d = u.routeY
+        ? `M ${A.x} ${A.y + R} V ${u.routeY} H ${B.x} V ${B.y + R}`
+        : `M ${lx + R} ${A.y} H ${rx - R}`;
+      el('path', {
+        d, stroke, fill: 'none',
+        'stroke-width': u.kin ? 2 : 1.5,
+        'stroke-dasharray': u.kin ? '6 4' : 'none'
+      }, g);
+
+      if (u.kin) {
+        const t = el('text', {
+          x: anc.mid, y: anc.y - 12, fill: '#e3a008', 'text-anchor': 'middle',
+          'font-family': 'IBM Plex Mono, monospace', 'font-size': 11
+        }, g);
+        t.textContent = u.kin;
+      }
+
+      u.kids.forEach(kid => {
+        const K = PEOPLE[kid];
+        const kg = el('g', { class: 'pedge' }, edgeLayer);
+        edgeEls['d' + kid] = kg;
+        el('path', {
+          d: `M ${anc.mid} ${anc.y} V ${u.elbow} H ${K.x} V ${K.y - R}`,
+          stroke: '#3d4a59', 'stroke-width': 1.5, fill: 'none'
+        }, kg);
+      });
+    });
+  }
+
+  function buildNodes() {
+    Object.keys(PEOPLE).forEach(id => {
+      const p = PEOPLE[id];
+      const g = el('g', { class: 'pnode' }, nodeLayer);
+
+      const shape = p.sex === 'm'
+        ? el('rect', { x: p.x - R, y: p.y - R, width: R * 2, height: R * 2, rx: 4 }, g)
+        : el('circle', { cx: p.x, cy: p.y, r: R }, g);
+      shape.setAttribute('fill', '#161d26');
+      shape.setAttribute('stroke', '#2a3440');
+      shape.setAttribute('stroke-width', 1.5);
+
+      const chips = [];
+      [-9, 9].forEach(dx => {
+        const rect = el('rect', {
+          x: p.x + dx - 8, y: p.y - 9, width: 16, height: 20, rx: 3, fill: '#1c242e'
+        }, g);
+        const txt = el('text', {
+          x: p.x + dx, y: p.y + 5, 'text-anchor': 'middle', fill: '#4d5b6b',
+          'font-family': 'IBM Plex Mono, monospace', 'font-size': 12, 'font-weight': 600
+        }, g);
+        txt.textContent = '?';
+        chips.push({ rect, txt });
+      });
+
+      const label = el('text', {
+        x: p.x, y: p.y + R + 17, 'text-anchor': 'middle', fill: '#7d8b9c',
+        'font-family': 'IBM Plex Sans, sans-serif', 'font-size': 12.5
+      }, g);
+      label.textContent = p.label;
+
+      nodeEls[id] = { g, shape, chips, label };
+    });
+  }
+
+  // ── GENETICS ────────────────────────────────────────────────────────
+  function mendelOK(child, p1, p2) {
+    return (p1.includes(child[0]) && p2.includes(child[1])) ||
+           (p1.includes(child[1]) && p2.includes(child[0]));
+  }
+  function validate(genes) {
+    const bad = [];
+    Object.keys(PARENTS).forEach(id => {
+      if (!genes[id]) return;
+      const [f, m] = PARENTS[id];
+      if (genes[f] && genes[m] && !mendelOK(genes[id], genes[f], genes[m])) {
+        bad.push(id + ' = ' + genes[id].join('/') + ' from ' +
+                 genes[f].join('/') + ' x ' + genes[m].join('/'));
+      }
+    });
+    return bad;
+  }
+
+  // Exactly one R is a carrier. Two R is affected, and not also a carrier.
+  function stateOf(genes) {
+    const n = genes.filter(g => g === 'R').length;
+    return n === 2 ? 'affected' : n === 1 ? 'carrier' : 'clear';
+  }
+  // Display order is normalised G-first; transmission uses the true ordered pair.
+  function shown(genes) {
+    return genes.slice().sort((a, b) => (a === 'G' ? 0 : 1) - (b === 'G' ? 0 : 1));
+  }
+  function drawFrom(p1, p2) {
+    return [p1[Math.random() < 0.5 ? 0 : 1], p2[Math.random() < 0.5 ? 0 : 1]];
+  }
+
+  function paint(id, genes) {
+    const n = nodeEls[id];
+    const st = stateOf(genes);
+    shown(genes).forEach((a, i) => {
+      n.chips[i].rect.setAttribute('fill', a === 'R' ? '#f0503a' : '#2ea043');
+      n.chips[i].txt.setAttribute('fill', '#ffffff');
+      n.chips[i].txt.textContent = a;
+    });
+    const skin = {
+      affected: { stroke: '#f0503a', fill: '#3a1512', w: 2.5 },
+      carrier:  { stroke: '#e3a008', fill: '#33270a', w: 2 },
+      clear:    { stroke: '#2a3440', fill: '#161d26', w: 1.5 }
+    }[st];
+    n.shape.setAttribute('stroke', skin.stroke);
+    n.shape.setAttribute('fill', skin.fill);
+    n.shape.setAttribute('stroke-width', skin.w);
+    n.label.setAttribute('fill', st === 'clear' ? '#7d8b9c' : skin.stroke);
+  }
+
+  function resetAll() {
+    Object.keys(nodeEls).forEach(id => {
+      const n = nodeEls[id];
+      n.g.classList.remove('shown', 'ghost');
+      n.shape.setAttribute('stroke', '#2a3440');
+      n.shape.setAttribute('fill', '#161d26');
+      n.shape.setAttribute('stroke-width', 1.5);
+      n.label.setAttribute('fill', '#7d8b9c');
+      n.chips.forEach(c => {
+        c.rect.setAttribute('fill', '#1c242e');
+        c.txt.setAttribute('fill', '#4d5b6b');
+        c.txt.textContent = '?';
+      });
+    });
+    Object.keys(edgeEls).forEach(k => edgeEls[k].classList.remove('shown', 'ghost'));
+  }
+
+  // Fail loudly at load if any scripted path is genetically impossible.
+  (function selfCheck() {
+    useSpec('simple');
+    Object.keys(FINAL).forEach(mode => {
+      const g = Object.assign({}, SIMPLE.founders, SCRIPT, { RESULT: FINAL[mode] });
+      SIMPLE.marriedIn.forEach(id => { g[id] = ['G', 'G']; });
+      const bad = validate(g);
+      if (bad.length) console.error('Impossible genotype in "' + mode + '" path:', bad);
+    });
+  })();
+
+  // ── ANIMATION ───────────────────────────────────────────────────────
+  let token = 0;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function follow(y, instant) {
+    if (instant) return;
+    const box = svg.getBoundingClientRect();
+    const scale = box.height / SPEC.vb[1];
+    wrap.scrollTo({ top: Math.max(0, y * scale - wrap.clientHeight * 0.55),
+                    behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  function setStatus(html, cls) {
+    statusEl.innerHTML = html;
+    statusEl.className = 'status' + (cls ? ' st-' + cls : '');
+  }
+
+  function lockButtons(on, mode) {
+    document.querySelectorAll('button').forEach(b => {
+      b.disabled = on;
+      if (b.dataset.mode) b.classList.toggle('is-active', b.dataset.mode === mode);
+    });
+  }
+
+  const tally = { runs: 0, RR: 0, GR: 0, GG: 0 };
+  function bumpTally(genes) {
+    tally.runs++;
+    const st = stateOf(genes);
+    if (st === 'affected') tally.RR++; else if (st === 'carrier') tally.GR++; else tally.GG++;
+    const pct = n => tally.runs ? ' <small>' + (100 * n / tally.runs).toFixed(0) + '%</small>' : '';
+    document.getElementById('t-runs').textContent = tally.runs;
+    document.getElementById('t-rr').innerHTML = tally.RR + pct(tally.RR);
+    document.getElementById('t-gr').innerHTML = tally.GR + pct(tally.GR);
+    document.getElementById('t-gg').innerHTML = tally.GG + pct(tally.GG);
+  }
+
+  const clanTally = { runs: 0, aff: 0, car: 0, off: 0 };
+  const clanGen = { 2: [0, 0], 3: [0, 0], 4: [0, 0], 5: [0, 0] }; // [born, affected]
+
+  function paintClanGens() {
+    [2, 3, 4, 5].forEach(g => {
+      const [n, a] = clanGen[g];
+      document.getElementById('cg' + g).innerHTML = n
+        ? a + '/' + n + ' <small>' + (100 * a / n).toFixed(1) + '%</small>'
+        : '&mdash;';
+    });
+  }
+
+  window.runPath = async function (mode, instant) {
+    const me = ++token;
+    const alive = () => me === token;
+
+    useSpec(mode === 'clan' ? 'clan' : 'simple');
+    resetAll();
+    lockButtons(true, mode);
+    wrap.scrollTo({ top: 0, behavior: 'auto' });
+
+    const scripted = (mode in FINAL);
+    const prune = !!SPEC.pruneAffected;
+    const genes = {};
+    const pause = (reduced || instant) ? 0 : 1;
+    const step = SPEC === CLAN ? 110 : 430;
+
+    // Who is in the pedigree at all, and which marriages actually took place.
+    const born = new Set();
+    const unionOK = UNIONS.map(() => false);
+    const unionDone = UNIONS.map(() => false);
+    const parentUnion = {}, spouseUnion = {};
+    UNIONS.forEach((u, i) => {
+      u.kids.forEach(k => { parentUnion[k] = i; });
+      [u.a, u.b].forEach(x => { if (MARRIED_IN.has(x)) spouseUnion[x] = i; });
+    });
+
+    const isAffected = id => born.has(id) && stateOf(genes[id]) === 'affected';
+
+    function genoFor(id) {
+      if (SPEC.founders[id]) return SPEC.founders[id];
+      if (MARRIED_IN.has(id)) return Math.random() < SPEC.spouseRate ? ['G', 'R'] : ['G', 'G'];
+      if (scripted) return (id === 'RESULT') ? FINAL[mode] : SCRIPT[id];
+      const [f, m] = PARENTS[id];
+      return drawFrom(genes[f], genes[m]);
+    }
+
+    async function place(id) {
+      genes[id] = genoFor(id);
+      born.add(id);
+      paint(id, genes[id]);
+      nodeEls[id].g.classList.add('shown');
+      if (edgeEls['d' + id]) edgeEls['d' + id].classList.add('shown');
+      await sleep(step * pause);
+    }
+    function ghost(id) {
+      nodeEls[id].g.classList.add('ghost');
+      if (edgeEls['d' + id]) edgeEls['d' + id].classList.add('ghost');
+    }
+
+    let calledOff = 0, neverBorn = 0;
+
+    for (let gnum = 1; gnum <= SPEC.genLabels.length; gnum++) {
+      setStatus(SPEC.captions[gnum]);
+      follow(SPEC.genY[gnum - 1], instant);
+
+      const ids = Object.keys(PEOPLE)
+        .filter(id => PEOPLE[id].gen === gnum)
+        .sort((a, b) => PEOPLE[a].x - PEOPLE[b].x);
+
+      // Blood descendants first: they exist only if their parents married.
+      for (const id of ids) {
+        if (MARRIED_IN.has(id)) continue;
+        if (SPEC.founders[id] || unionOK[parentUnion[id]]) {
+          await place(id);
+          if (!alive()) return;
+        } else {
+          ghost(id); neverBorn++;
+        }
+      }
+
+      // A spouse marries in only if there is someone unaffected to marry.
+      for (const id of ids) {
+        if (!MARRIED_IN.has(id)) continue;
+        const u = UNIONS[spouseUnion[id]];
+        const other = u.a === id ? u.b : u.a;
+        if (born.has(other) && !(prune && isAffected(other))) {
+          await place(id);
+          if (!alive()) return;
+        } else {
+          ghost(id);
+        }
+      }
+
+      // Settle every marriage whose partners have now been decided.
+      UNIONS.forEach((u, i) => {
+        if (unionDone[i]) return;
+        if (PEOPLE[u.a].gen > gnum || PEOPLE[u.b].gen > gnum) return;
+        unionDone[i] = true;
+        const bothHere = born.has(u.a) && born.has(u.b);
+        const blocked = prune && (isAffected(u.a) || isAffected(u.b));
+        unionOK[i] = bothHere && !blocked;
+        if (blocked) calledOff++;
+        edgeEls['m' + i].classList.add(unionOK[i] ? 'shown' : 'ghost');
+      });
+
+      await sleep(420 * pause);
+      if (!alive()) return;
+    }
+
+    const bad = validate(genes);
+    if (bad.length) { setStatus('<b>Genotype error:</b> ' + bad[0]); lockButtons(false, mode); return; }
+
+    if (mode === 'clan') {
+      let aff = 0, car = 0;
+      born.forEach(id => {
+        const st = stateOf(genes[id]);
+        if (st === 'affected') aff++; else if (st === 'carrier') car++;
+        const g = PEOPLE[id].gen;
+        if (clanGen[g] && !SPEC.founders[id] && !MARRIED_IN.has(id)) {
+          clanGen[g][0]++;
+          if (st === 'affected') clanGen[g][1]++;
+        }
+      });
+      paintClanGens();
+      const g5 = [...born].filter(id => PEOPLE[id].gen === 5).length;
+      const cls = aff ? 'affected' : car ? 'carrier' : 'healthy';
+      clanTally.runs++; clanTally.aff += aff; clanTally.car += car; clanTally.off += calledOff;
+      setStatus('<b>' + born.size + ' people born. ' + aff + ' affected, ' + car + ' carriers.</b> ' +
+                'Generation 5 came to ' + g5 + ' of a possible 8.' +
+                (calledOff
+                  ? ' <b>' + calledOff + ' marriage' + (calledOff > 1 ? 's' : '') + ' did not take place</b> because a partner was affected, so ' +
+                    neverBorn + ' descendant' + (neverBorn === 1 ? '' : 's') + ' were never born &mdash; shown faded.'
+                  : ' Every planned marriage went ahead.') +
+                '<br>Across ' + clanTally.runs + ' clan' + (clanTally.runs === 1 ? '' : 's') + ': ' +
+                clanTally.aff + ' affected, ' + clanTally.car + ' carriers, ' +
+                clanTally.off + ' marriages called off.', cls);
+    } else if (mode === 'random') {
+      bumpTally(genes.RESULT);
+      const st = stateOf(genes.RESULT);
+      setStatus('<b>Random draw &rarr; ' + shown(genes.RESULT).join('/') + '.</b> ' +
+                { affected: 'Two broken copies met. The 25% branch of two carrier parents.',
+                  carrier:  'One broken copy. Healthy, and carrying it forward. The 50% branch.',
+                  clear:    'Neither parent passed it. The 25% branch, and the line ends clean.' }[st], st);
+    } else {
+      const st = stateOf(FINAL[mode]);
+      setStatus('<b>Result: ' + shown(FINAL[mode]).join('/') + '.</b> ' +
+                { affected: 'Two broken copies met. This is the 25% branch of two carrier parents.',
+                  carrier:  'One broken copy. Healthy, and carrying it forward. The 50% branch.',
+                  clear:    'Neither parent passed the broken copy. The 25% branch, and the line ends clean.' }[st], st);
+    }
+
+    lockButtons(false, mode);
+  };
+
+  // ── MONTE CARLO with identity-by-descent tagging ─────────────────────
+  window.monteCarlo = function () {
+    const btn = document.getElementById('mc-btn');
+    btn.querySelector('.txt').textContent = 'Running...';
+    setTimeout(() => {
+      const N = 50000;
+      let rr = 0, gr = 0, gg = 0, ibd = 0, uid;
+      const draw = (p, q) => [p[Math.random() < 0.5 ? 0 : 1], q[Math.random() < 0.5 ? 0 : 1]];
+      const clear = () => [{ a: 'G', id: uid++ }, { a: 'G', id: uid++ }];
+      for (let i = 0; i < N; i++) {
+        uid = 0;
+        const gpa = [{ a: 'G', id: uid++ }, { a: 'R', id: uid++ }];
+        const gpb = clear();
+        const sib = [0, 1, 2, 3].map(() => draw(gpa, gpb));
+        const cous = sib.map(s => draw(s, clear()));
+        const res = draw(draw(cous[0], cous[1]), draw(cous[2], cous[3]));
+        const nR = (res[0].a === 'R') + (res[1].a === 'R');
+        if (nR === 2) rr++; else if (nR === 1) gr++; else gg++;
+        if (res[0].id === res[1].id) ibd++;
+      }
+      const pc = n => (100 * n / N).toFixed(2) + '%';
+      document.getElementById('f-rr').innerHTML  = '1/64<small>' + pc(rr) + ' sim</small>';
+      document.getElementById('f-ibd').innerHTML = '1/16<small>' + pc(ibd) + ' sim</small>';
+      btn.querySelector('.txt').textContent = 'Simulate 50,000 births';
+      setStatus('<b>' + N.toLocaleString() + ' simulated births.</b> Affected ' + pc(rr) +
+                ' against an exact 1/64 = 1.56%. Carrier ' + pc(gr) + '. Clear ' + pc(gg) +
+                '. Both alleles identical by descent in ' + pc(ibd) + ', against an exact F of 1/16 = 6.25%.');
+    }, 20);
+  };
+
+  // Runs the clan's rules headlessly so the pattern shows without hundreds of clicks.
+  window.clanBulk = function () {
+    const btn = document.getElementById('cb-btn');
+    btn.querySelector('.txt').textContent = 'Running...';
+    setTimeout(() => {
+      const N = 2000, rate = CLAN.spouseRate;
+      const U3 = [['A3','B1',['K1','K2']], ['A2','C2',['K3','K4']], ['B3','C1',['K5','K6']],
+                  ['A1','D2',['K7','K8']], ['C3','D1',['K9','K10']]];
+      const U4 = [['K2','K3',['L1','L2']], ['K4','K5',['L3','L4']],
+                  ['K6','K7',['L5','L6']], ['K8','K9',['L7','L8']]];
+      let uid;
+      const spouse = () => Math.random() < rate
+        ? [{ a: 'G', id: uid++ }, { a: 'R', id: uid++ }]
+        : [{ a: 'G', id: uid++ }, { a: 'G', id: uid++ }];
+      const kid = (p, q) => [p[Math.random() < 0.5 ? 0 : 1], q[Math.random() < 0.5 ? 0 : 1]];
+      const nR = g => (g[0].a === 'R') + (g[1].a === 'R');
+      const acc = { 2: [0, 0, 0], 3: [0, 0, 0], 4: [0, 0, 0], 5: [0, 0, 0] };
+      const rec = (g, c) => { acc[g][0]++; if (nR(c) === 2) acc[g][1]++; if (c[0].id === c[1].id) acc[g][2]++; };
+
+      for (let t = 0; t < N; t++) {
+        uid = 0;
+        const P = {}, ex = i => P[i] !== undefined;
+        const M = [{ a: 'G', id: uid++ }, { a: 'R', id: uid++ }], F = spouse();
+        ['A', 'B', 'C', 'D'].forEach(k => { P[k] = kid(M, F); rec(2, P[k]); });
+        ['A', 'B', 'C', 'D'].forEach(k => {
+          if (nR(P[k]) === 2) return;                    // affected do not marry
+          const sp2 = spouse();
+          [1, 2, 3].forEach(i => { const c = kid(P[k], sp2); P[k + i] = c; rec(3, c); });
+        });
+        U3.forEach(([a, b, ks]) => {
+          if (!ex(a) || !ex(b) || nR(P[a]) === 2 || nR(P[b]) === 2) return;
+          ks.forEach(k => { const c = kid(P[a], P[b]); P[k] = c; rec(4, c); });
+        });
+        U4.forEach(([a, b, ks]) => {
+          if (!ex(a) || !ex(b) || nR(P[a]) === 2 || nR(P[b]) === 2) return;
+          ks.forEach(k => { const c = kid(P[a], P[b]); P[k] = c; rec(5, c); });
+        });
+      }
+
+      [2, 3, 4, 5].forEach(g => {
+        const [n, a, f] = acc[g];
+        document.getElementById('cg' + g).innerHTML =
+          (100 * a / n).toFixed(2) + '% <small>F ' + (100 * f / n).toFixed(1) + '%</small>';
+      });
+      btn.querySelector('.txt').textContent = 'Simulate 2,000 clans';
+      setStatus('<b>' + N.toLocaleString() + ' clans simulated.</b> F climbs 0 &rarr; 0 &rarr; ' +
+                (100 * acc[4][2] / acc[4][0]).toFixed(1) + '% &rarr; ' +
+                (100 * acc[5][2] / acc[5][0]).toFixed(1) +
+                '% as the intermarriage accumulates. The affected rate is pulled two ways at once: rising F pushes it up, while spouses marrying in from outside keep diluting the allele.');
+    }, 20);
+  };
+
+  // Draw the settled pedigree on load: full chart, no auto-playing animation.
+  runPath('healthy', true).then(() => {
+    setStatus('Pick a scenario. The first three run the <b>same pedigree</b> and differ only on the last birth &mdash; that is the 25 / 50 / 25 split of two carrier parents. The last two flip every coin honestly.');
+    document.querySelectorAll('button').forEach(b => b.classList.remove('is-active'));
+  });
+})();
+</script>
+</body>
+</html>

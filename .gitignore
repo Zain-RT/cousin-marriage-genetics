@@ -1,0 +1,7 @@
+# Salesforce local config
+.sf/
+# Local backups / scratch copies
+*_backup*.html
+*copy.html
+Thumbs.db
+.DS_Store
